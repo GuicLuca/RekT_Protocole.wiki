@@ -26,12 +26,36 @@ Every datagram sent MUST start with a byte like this to describe the datagram ty
 Every datagram type are described in the following table:
 
 <style type="text/css">
-.tg  {border-collapse:collapse;border-spacing:0;}
-.tg td{border-color:black;border-style:solid;border-width:1px;
-  overflow:hidden;padding:8px 20px;word-break:normal;}
-.tg th{border-color:black;border-style:solid;border-width:1px;
-  font-weight:normal;overflow:hidden;padding:8px 20px;word-break:normal;}
-.tg-c3ow{border-color:inherit;text-align:center;vertical-align:top}
+.tg
+{
+border-collapse:collapse;
+border-spacing:0;
+}
+.tg td
+{
+border-color:black;
+border-style:solid;
+border-width:1px;
+overflow:hidden;
+padding:8px 20px;
+word-break:normal;
+}
+.tg th
+{
+border-color:black;
+border-style:solid;
+border-width:1px;
+font-weight:normal;
+overflow:hidden;
+padding:8px 20px;
+word-break:normal;
+}
+.tg th, .tg td
+{
+border-color:inherit;
+text-align:center;
+vertical-align:top;
+}
 </style>
 <table class="tg">
 <thead>
@@ -51,9 +75,9 @@ Every datagram type are described in the following table:
     <td class="tg-c3ow">Sent to start a new connection</td>
   </tr>
   <tr>
-    <td class="tg-c3ow"></td>
-    <td class="tg-c3ow"></td>
-    <td class="tg-c3ow"></td>
+    <td class="tg-c3ow">CONNECT_ACK</td>
+    <td class="tg-c3ow">0xF1</td>
+    <td class="tg-c3ow">Acknowledgement of a connection</td>
   </tr>
 </tbody>
 </table>
