@@ -25,61 +25,45 @@ Every datagram sent MUST start with a byte like this to describe the datagram ty
 
 Every datagram type are described in the following table:
 
-<style type="text/css">
-.tg
-{
-border-collapse:collapse;
-border-spacing:0;
-}
-.tg td
-{
-border-color:black;
-border-style:solid;
-border-width:1px;
-overflow:hidden;
-padding:8px 20px;
-word-break:normal;
-}
-.tg th
-{
-border-color:black;
-border-style:solid;
-border-width:1px;
-font-weight:normal;
-overflow:hidden;
-padding:8px 20px;
-word-break:normal;
-}
-.tg th, .tg td
-{
-border-color:inherit;
-text-align:center;
-vertical-align:top;
-}
-</style>
-<table class="tg">
+<table>
 <thead>
   <tr>
-    <th class="tg-c3ow">Type</th>
-    <th class="tg-c3ow">Code</th>
-    <th class="tg-c3ow">Description</th>
+    <th>Type</th>
+    <th>Code</th>
+    <th>Description</th>
   </tr>
 </thead>
 <tbody>
   <tr>
-    <td class="tg-c3ow" colspan="3">Lifecycle</td>
+    <th colspan="3">Lifecycle</th>
   </tr>
   <tr>
-    <td class="tg-c3ow">CONNECT</td>
-    <td class="tg-c3ow">0xF0</td>
-    <td class="tg-c3ow">Sent to start a new connection</td>
+    <td>CONNECT</td>
+    <td>0xF0</td>
+    <td>Sent to start a new connection.</td>
   </tr>
   <tr>
-    <td class="tg-c3ow">CONNECT_ACK</td>
-    <td class="tg-c3ow">0xF1</td>
-    <td class="tg-c3ow">Acknowledgement of a connection</td>
+    <td>CONNECT_ACK</td>
+    <td>0xF1</td>
+    <td>Acknowledgement of a new connection.</td>
+  </tr>
+  <tr>
+    <td>SHUTDOWN</td>
+    <td>0xFF</td>
+    <td>Sent when a peer (client or server) end a connection.</td>
+  </tr>
+  <tr>
+    <td>OPEN_STREAM</td>
+    <td>0xF2</td>
+    <td>An empty datagram sent to open a new stream.</td>
+  </tr>
+  <tr>
+    <th colspan="3"> Connection check </th>
+  </tr>
+  <tr>
+    <td>HEARTBEAT</td>
+    <td>0x01</td>
+    <td>Empty datagram sent as a life signal to keep the connection alive</td>
   </tr>
 </tbody>
 </table>
-
-
