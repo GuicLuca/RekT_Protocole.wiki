@@ -14,14 +14,13 @@ The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SH
 * Datagram: Normalised request encapsulated in one network tram to exchange data between two peer.
 
 ## Protocole
-### Norms
-#### Encoding
-Every datagram MUST be encoded in little-endian. _It’s a major architecture even for network equipment._
-#### Datagram type
+### Encoding
+Every datagram MUST be encoded in **little-endian**. _It’s a major architecture even for network equipment._
+### Datagram type
 Every datagram sent MUST start with a byte like this to describe the datagram type: 
-| 0 ------- 8 |
-| :---------: |
-|  DTG TYPE   |
+
+     | 0 -------- 8 |
+     |   DTG TYPE   |
 
 Every datagram type are described in the following table:
 
@@ -61,9 +60,97 @@ Every datagram type are described in the following table:
     <th colspan="3"> Connection check </th>
   </tr>
   <tr>
+    <td>SERVER_STATUS</td>
+    <td>0x30</td>
+    <td>Anyone want to get the server status.</td>
+  </tr>
+  <tr>
+    <td>SERVER_STATUS_ACK</td>
+    <td>0x00</td>
+    <td>Answer of a server-status request.</td>
+  </tr>
+  <tr>
     <td>HEARTBEAT</td>
-    <td>0x01</td>
-    <td>Empty datagram sent as a life signal to keep the connection alive</td>
+    <td>0x60</td>
+    <td>Empty datagram sent as a life signal to keep the connection alive.</td>
+  </tr>
+  <tr>
+    <td>HEARTBEAT_REQUEST</td>
+    <td>0x61</td>
+    <td>A peer requesting heartbeat from the other peer.</td>
+  </tr>
+  <tr>
+    <td>PING</td>
+    <td>0x62</td>
+    <td>A peer requesting latency measurement.</td>
+  </tr>
+  <tr>
+    <td>PONG</td>
+    <td>0x72</td>
+    <td>A peer is answering a ping request.</td>
+  </tr>
+  <tr>
+    <th colspan="3">Data subscription/transfer</th>
+  </tr>
+  <tr>
+    <td>TOPIC_REQUEST</td>
+    <td>0x45</td>
+    <td>A request concerning a topic (subscription, creation, ...).</td>
+  </tr>
+  <tr>
+    <td>TOPIC_REQUEST_ACK</td>
+    <td>0x05</td>
+    <td>A positive response to a topic_request coming from the broker.</td>
+  </tr>
+  <tr>
+    <td>TOPIC_REQUEST_NACK</td>
+    <td>0x15</td>
+    <td>A negative response to a topic_request coming from the broker.</td>
+  </tr>
+  <tr>
+    <td>OBJECT_REQUEST</td>
+    <td>0x48</td>
+    <td>A request concerning a object (subscription, creation, ...).</td>
+  </tr>
+  <tr>
+    <td>OBJECT_REQUEST_ACK</td>
+    <td>0x08</td>
+    <td>A positive response to an object_request coming from the broker.</td>
+  </tr>
+  <tr>
+    <td>OBJECT_REQUEST_NACK</td>
+    <td>0x18</td>
+    <td>A negative response to an object_request coming from the broker.</td>
+  </tr>
+  <tr>
+    <td>DATA</td>
+    <td>0x42</td>
+    <td>A datagram containing information published on a topic or to a service</td>
   </tr>
 </tbody>
 </table>
+
+Here is a litle description of the datagram code meaning : 
+| Prefix | Source of the datagram |
+| :-----:|:----------------------:|
+| 0x0X 0x1X 0x2X | SERVER |
+| 0x3X 0x4X 0x5X | CLIENT |
+| 0x6X 0x7X 0x8X | BOTH |
+| 0xFX | LIFECYCLE request |
+
+### Datagram flag
+When the datagram need to embed flags it MUST be right after the DTG_TYPE in a byte like this : 
+
+     | 0 --------- 8 ------ 16 |
+     |   DTG_TYPE  |   FLAG    |
+
+### Payload size
+When the datagram embed a payload with a size that can't be precalculated the datagram MUST contain a SIZE section of two bytes long. This section MUST be right after the FLAG section or after the DTG_TYPE section if there is no FLAG. e.g. : 
+
+     | 0 --------- 8 --------- 16 -------------------- 32 |
+     |   DTG_TYPE  |    FLAG    |          SIZE           |
+ Or
+   
+     | 0 --------- 8 ------------------- 24 |
+     |   DTG_TYPE  |         SIZE           |
+
