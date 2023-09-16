@@ -12,15 +12,16 @@ The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SH
 * Broker: The central entity allowing everybody to communicate in a client/server mode. It's where clients subscribe and publish data and where all the object/topic/services management occurs. 
 * Client: Each peer connected to the broker.
 * Datagram: Normalised request encapsulated in one network tram to exchange data between two peer.
+* Life-signal: Any datagram received from a remote peer showing the connection is still alive.
 
-## Protocole
+## Protocole norms
 ### Encoding
 Every datagram MUST be encoded in **little-endian**. _It’s a major architecture even for network equipment._
 ### Datagram type
 Every datagram sent MUST start with a byte like this to describe the datagram type: 
 
-     | 0 -------- 8 |
-     |   DTG TYPE   |
+     0 ---------- 8
+     |  DTG TYPE  |
 
 Every datagram type are described in the following table:
 
@@ -72,7 +73,7 @@ Every datagram type are described in the following table:
   <tr>
     <td>HEARTBEAT</td>
     <td>0x60</td>
-    <td>Empty datagram sent as a life signal to keep the connection alive.</td>
+    <td>Empty datagram sent as a life-signal to keep the connection alive.</td>
   </tr>
   <tr>
     <td>HEARTBEAT_REQUEST</td>
@@ -141,16 +142,46 @@ Here is a litle description of the datagram code meaning :
 ### Datagram flag
 When the datagram need to embed flags it MUST be right after the DTG_TYPE in a byte like this : 
 
-     | 0 --------- 8 ------ 16 |
-     |   DTG_TYPE  |   FLAG    |
+     0 ----------- 8 ------------ 16
+     |   DTG_TYPE  |      FLAG    |
 
 ### Payload size
 When the datagram embed a payload with a size that can't be precalculated the datagram MUST contain a SIZE section of two bytes long. This section MUST be right after the FLAG section or after the DTG_TYPE section if there is no FLAG. e.g. : 
 
-     | 0 --------- 8 --------- 16 -------------------- 32 |
-     |   DTG_TYPE  |    FLAG    |          SIZE           |
+     0 ----------- 8 --------- 16 -------------------- 32
+     |   DTG_TYPE  |    FLAG    |         SIZE         |
  Or
    
-     | 0 --------- 8 ------------------- 24 |
-     |   DTG_TYPE  |         SIZE           |
+     0 ----------- 8 ------------------- 24 
+     |   DTG_TYPE  |        SIZE         |
+
+## Datagrams and usage
+
+### Server status
+The SERVER_STATUS request is used to know the current state of the broker. This request does not require the peer to be connected, so everyone can ask for the server status. The request MUST have the correct flag set and an empty payload. The broker will acknowledge the request with a SERVER_STATUS_ACK datagram : 
+
+     0 ---------- 8 ------------------------ 72
+     |  DTG_TYPE  |  number_connected_player  |
+
+If the broker doesn't answer the original request after 300ms consider the broker unreachable/down.
+
+### Connection 
+A connection represents a one-to-one relationship between a peer and a broker. It MUST start with CONNECT and be acquitted with CONNECT_ACK:
+
+     0 ---------- 8 ----------------------------- 72 ----------------- 88
+     |  DTG_TYPE  |            PEER_ID            |   HEARTBEAT_PERIOD  |
+
+In case of failure, the CONNECT can be acquitted with a CONNECT_NACK, which contain a payload containing an error message :
+    
+     0 ----------- 8 ------------------ 24 ----------------- 24+size
+     |   DTG_TYPE  |         SIZE        |         PAYLOAD      |       
+
+Once started, the connection MUST be kept alive by sending life-signals to each other, and SHOULD be gracefully closed. This lifecycle MUST be respected.
+
+![Start-connection-workflow](https://github.com/GuicLuca/RekT_Protocole/assets/96958452/c8be5e11-5405-4954-a818-90489aac4b7c)
+
+To maintain a connection over the network the CONNECT_ACK MUST contains a HEARTBEAT_PERIOD. The client MUST send a life-signal at least each HEARTBEAT_PERIOD. The broker MUST answer every HEARTBEAT request by another HEARTBEAT packet to the client. If a remote peer (Client or Server) does not sent life-signal after 2 HEARTBEAT_PERIOD, the peer MUST sends a HEARTBEAT_REQUEST to the remote peer which MUST respond within 2 HEARTBEAT_PERIOD before it is disconnected.
+
+![Heartbeat-workflow](https://github.com/GuicLuca/RekT_Protocole/assets/96958452/e76814a9-6947-4aaa-9401-7fa865c86da4)
+
 
