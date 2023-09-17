@@ -287,3 +287,18 @@ If the unsubscription was not successful the payload MUST be :
      |  DTG_TYPE  |   FLAG   |      SIZE     |       TOPIC_ID      |         PAYLOAD          |
 
 **[⬆ Back to Top](#top)**
+
+### Object 
+
+     TODO
+
+### Send data
+To send data on a topic a peer MUST embed a payload in a DATA datagram to the broker like the following one :
+
+     0 --------- 8 -------- 24 -------------- 56 ---------------------- 120 --------------------------120+size
+     |  DTG_TYPE |    Size   | Sequence_number |         TOPIC_ID        |           Payload            |
+
+The sequence_number is here to prevent the broker to share outdated data. If a datagram with a sequence number lower than the previous on is sent then the datagram will be dropped.
+The whole datagram MUST never be longer than 1500bytes then ensure the payload length don't break the rule before sending it. If your datagram is longer than 1500bytes, it will be split by the network and the broker will no longer be able to handle it properly.
+
+**[⬆ Back to Top](#top)**
