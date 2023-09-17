@@ -1,9 +1,14 @@
+<a name="top"></a>
 ## Introduction
 ### Presentation
 RekT is a pub/sub based protocole made to improve performance of large-scale multiplayer gamer and save ressource (Green-computing and Money). This wiki page describe how the protocol works in every situations and how to use it.
 
+**[⬆ Back to Top](#top)**
+
 ### Terminology
 The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14 [RFC2119] [RFC8174]](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals, as shown here.
+
+**[⬆ Back to Top](#top)**
 
 ### Definition
 * Pub/Sub: paradigm of communication where N clients can subscribe to a topic and M clients can publish to this topic. Each subscriber will receive the data sent. 
@@ -13,6 +18,8 @@ The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SH
 * Client: Each peer connected to the broker.
 * Datagram: Normalised request encapsulated in one network tram to exchange data between two peer.
 * Life-signal: Any datagram received from a remote peer showing the connection is still alive.
+
+**[⬆ Back to Top](#top)**
 
 ## Protocole norms
 ### Encoding
@@ -139,11 +146,15 @@ Here is a litle description of the datagram code meaning :
 | 0x6X 0x7X 0x8X | BOTH |
 | 0xFX | LIFECYCLE request |
 
+**[⬆ Back to Top](#top)**
+
 ### Datagram flag
 When the datagram need to embed flags it MUST be right after the DTG_TYPE in a byte like this : 
 
      0 ----------- 8 ------------ 16
      |   DTG_TYPE  |      FLAG    |
+
+**[⬆ Back to Top](#top)**
 
 ### Payload size
 When the datagram embed a payload with a size that can't be precalculated the datagram MUST contain a SIZE section of two bytes long. This section MUST be right after the FLAG section or after the DTG_TYPE section if there is no FLAG. e.g. : 
@@ -155,8 +166,9 @@ When the datagram embed a payload with a size that can't be precalculated the da
      0 ----------- 8 ------------------- 24 
      |   DTG_TYPE  |        SIZE         |
 
-## Datagrams and usage
+**[⬆ Back to Top](#top)**
 
+## Datagrams and usage
 ### Server status
 The SERVER_STATUS request is used to know the current state of the broker. This request does not require the peer to be connected, so everyone can ask for the server status. The request MUST have the correct flag set and an empty payload. The broker will acknowledge the request with a SERVER_STATUS_ACK datagram : 
 
@@ -165,7 +177,9 @@ The SERVER_STATUS request is used to know the current state of the broker. This 
 
 If the broker doesn't answer the original request after 300ms consider the broker unreachable/down.
 
-### Connection 
+**[⬆ Back to Top](#top)**
+
+### Lifecycle
 A connection represents a one-to-one relationship between a peer and a broker. It MUST start with CONNECT and be acquitted with CONNECT_ACK:
 
      0 ---------- 8 ----------------------------- 72 ----------------- 88
@@ -184,4 +198,92 @@ To maintain a connection over the network the CONNECT_ACK MUST contains a HEARTB
 
 ![Heartbeat-workflow](https://github.com/GuicLuca/RekT_Protocole/assets/96958452/e76814a9-6947-4aaa-9401-7fa865c86da4)
 
+The connection SHOULD be ended by a graceful shutdown. To do so the side deciding to shutdown its side MUST send a SHUTDOWN packet before shutting down its side of the connection. The shutdown request MUST be corresponding to the following schema:
 
+     0 ------------ 8 ------------ 16
+     |   DTG_TYPE   |     FLAG     |
+
+In the SHUTDOWN datagram the flag represent the reason of the end of the connection. All possible reason are listed in the following table: 
+
+| Reason | FLAG | DESCRIPTION |
+| :----: | :--: | :---------: |
+| Application shutdown | 0x00 | The distant application is closing |
+| Time out | 0x01 | The distant application didn't answered the HEARTBEAT_REQUEST |
+
+**[⬆ Back to Top](#top)**
+
+### Latency measurement
+Either side can receive a PING datagram at any time and SHOULD respond immediately with a PONG datagram. This communication MUST be over the unreliable channel and the payload MUST follow the format:
+
+     0 ------------ 8 ------------ 16
+     |   DTG_TYPE   |   PING_ID    |
+
+When a PONG datagram is received, the distant application MUST compute the time between the start of the PING and the reception of the PONG and divide this time by 2 to obtain the latency. The PING_ID allows PONG to respond to the right ping.
+
+**[⬆ Back to Top](#top)**
+
+### Topics
+#### Topic request
+TOPIC_REQUEST messages from the client to the broker MUST be sent on the reliable stream and MUST respect the following payload :
+
+     0 ------------ 8 -------- 16--------------------- 80
+     |   DTG_TYPE   |   FLAG   |        TOPIC ID       |
+
+For TOPIC_REQUEST datagram, flag represent the requested topic action and are listed in the following table: 
+| Topic action | CODE |
+| :---: | :---: |
+| Subscribe | 0x00 |
+| Unsubscribe | 0xFF |
+
+<a name="tr-acknowledgement"></a>
+#### Topic request acknowledgement
+After all topic requests the broker MUST send a TOPIC_REQUEST_ACK message on the reliable stream. This message MUST respect the following payload :
+
+     0 ------------ 8 -------- 16 -------------------- 80
+     |   DG_TYPE    |   FLAG   |        TOPIC_ID       |
+
+The FLAG section represent the state of the requested action. All possible states are listed in the following table:
+| Topic action state | CODE |
+| :---: | :---: |
+| Subscription successful | 0x00 |
+| Subscription failed | 0x0F |
+| Unsubscription successful | 0xF0 |
+| Unsubscription failed | 0xFF |
+
+The TOPIC_ID section should be the same id of the TOPIC_REQUEST topic id.
+
+**[⬆ Back to Top](#top)**
+
+#### Topic subscription
+To subscribe to a topic, a peer MUST send a TOPIC_REQUEST, described earlier with the “Topic Subscription” flag set up accordingly. The TOPIC_REQUEST packet MUST contain the ID of the targeted topic. 
+
+The topic identifier CAN be not created yet on the server side. In this case the peer MUST be subscribed to this inexistent topic and when the topic will be created the peer MUST be considered already subscribed.
+
+If more than 18,446,744,073,709,551,615 (MAX of uint_64) clients are subscribed, the topic will be considered at full capacity and MUST not accept more subscriptions.
+
+The broker MUST send an TOPIC_REQUEST_ACK message with the correct flags setup (subscription request and success or failure of the subscription).
+
+If the subscription was successful the datagram MUST be empty as described in the [Topic request acknowledgement](#tr-acknowledgement) section.
+
+If the subscription was not successful the datagram MUST contain a payload like this :
+
+     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |   FLAG   |      SIZE     |       TOPIC_ID      |         PAYLOAD          |
+
+The payload SHOULD contain the description of the reason of the failure.
+
+**[⬆ Back to Top](#top)**
+
+#### Topic unsubscription
+To unsubscribe from a topic, a peer MUST send a TOPIC_REQUEST message described earlier with the “Topic Unsubscription” flag set up accordingly. The topic identifier CAN be not created yet but in any case the peer MUST already be subscribed to the specific topic. The broker MUST send an TOPIC_REQUEST_ACK message with the correct flags setup (unsubscription request and success or failure of the subscription).
+
+If the last client subscribed to the topic unsubscribes, the Broker MUST delete the topic.
+
+If the unsubscription was successful the datagram MUST be empty as described in the [Topic request acknowledgement](#tr-acknowledgement) section.
+
+If the unsubscription was not successful the payload MUST be :
+
+     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |   FLAG   |      SIZE     |       TOPIC_ID      |         PAYLOAD          |
+
+**[⬆ Back to Top](#top)**
