@@ -304,7 +304,7 @@ The mask represent the source of the object identifier and all possible mask are
 **[⬆ Back to Top](#top)**
 
 #### Object request
-To interact with object a peer need to sent an Object_REQUEST datagram to the broker and it MUST be sent on the reliable stream. This is the FLAG section that give the targeted action to do on the object. The full datagram must respect the following schema:
+To interact with object a peer need to sent an OBJECT_REQUEST datagram to the broker and it MUST be sent on the reliable stream. This is the FLAG section that give the targeted action to do on the object. The full datagram must respect the following schema:
 
      0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
      |  DTG_TYPE  |   FLAG   |      SIZE     |      OBJECT_ID      |         PAYLOAD          |
@@ -348,13 +348,37 @@ When a client wants to delete an object he MUST send an OBJECT_REQUEST with the 
 **[⬆ Back to Top](#top)**
 
 #### Object request acknowledgement
-After all topic requests the broker MUST send an OBJECT_REQUEST_ACK message on the reliable stream. This message MUST respect the following schema:
+After all topic requests the broker MUST send an OBJECT_REQUEST_ACK (or NACK) message on the reliable stream. This message MUST respect the following schema:
 
+                                                  | only if flag = create |
      0 ------------ 8 -------- 16 --------------- 80 ------------------- 144
      |   DTG_TYPE   |   FLAG   |    OBJECT_ID     |     NEW_OBJECT_ID     |
 
 
-TODO HERE
+The NEW_OBJECT_ID need to be filled only with the CREATE flag because OBJECT_ID is a user generated or temporary id and NEW_OBJECT_ID is the definitive broker generated one. For every other flag, the NEW_OBJECT_ID section need to be EMPTY.
+
+The FLAG section is bitfield of one byte long. The bitfield MUST respect the following logic :
+
+     SXXAUDMC
+     Each bit should be set to 1 for `true` or 0 for `false`
+     X : unused bit
+     S : Success bit
+
+     For following bits, only one can be set to true at once
+     A : Subscribe request
+     U : Unsubscribe request
+     D : Delete request
+     M : Update request
+     C : Create request
+
+For unsuccessful request, the broker will answer it with a OBJECT_REQUEST_NACK following this schema:
+      
+     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |   FLAG   |      SIZE     |      OBJECT_ID      |         PAYLOAD          |
+
+The PAYLOAD section SHOULD contain a message about the reason of the error. 
+
+**[⬆ Back to Top](#top)**
 
 ### Send data
 To send data on a topic a peer MUST embed a payload in a DATA datagram to the broker like the following one :
