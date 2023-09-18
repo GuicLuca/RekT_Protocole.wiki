@@ -337,8 +337,24 @@ When a pear wants to update an object he MUST send an OBJECT_REQUEST with the fl
 
 **[⬆ Back to Top](#top)**
 
-### Object request acknowledgement
+#### Object unsubscription
+To unsubscribe from an object, a client MUST send an OBJECT_REQUEST datagram described earlier with the “Object request” section flag set up accordingly. The OBJECT_REQUEST packet MUST have no payload. The object identifier MUST be a BROKER_GENERATED one. The broker MUST send an OBJECT_REQUEST_ACK message with the correct flags setup (unsubscription request and success or failure of the unsubscription). If the last client subscribed to the topic unsubscribes, the Broken MUST delete the topic.
 
+**[⬆ Back to Top](#top)**
+
+#### Object deletion
+When a client wants to delete an object he MUST send an OBJECT_REQUEST with the flag set to DELETE. The request payload MUST be empty. When received the broker will ensure the object id is BROKER_GENERATED. Every subscriber of this object will be unsubscribed from every topics. Each subscriber and the pear which delete the object will receive a notification embedded in an OBJECT_REQUEST_ACK. Only the pear which is at the origin of the delete will get flag set to DELETE, all other affected clients will receive the flag UNSUBSCRIBE.
+
+**[⬆ Back to Top](#top)**
+
+#### Object request acknowledgement
+After all topic requests the broker MUST send an OBJECT_REQUEST_ACK message on the reliable stream. This message MUST respect the following schema:
+
+     0 ------------ 8 -------- 16 --------------- 80 ------------------- 144
+     |   DTG_TYPE   |   FLAG   |    OBJECT_ID     |     NEW_OBJECT_ID     |
+
+
+TODO HERE
 
 ### Send data
 To send data on a topic a peer MUST embed a payload in a DATA datagram to the broker like the following one :
