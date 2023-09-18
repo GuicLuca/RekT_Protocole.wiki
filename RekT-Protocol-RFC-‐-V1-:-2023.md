@@ -289,8 +289,56 @@ If the unsubscription was not successful the payload MUST be :
 **[⬆ Back to Top](#top)**
 
 ### Object 
+Object are groups of topics represented by a unique ID across the network. They are used for convenience and to reduce the amount of topic request on the broker. Object identifier is a uint_64 with a mask like this:
 
-     TODO
+     0 ---- 2 --------------------------------------- 64
+     | MASK |                 ID                       |
+
+The mask represent the source of the object identifier and all possible mask are listed in the following table.
+| MASK | SOURCE |
+| :--: | :---: |
+| 00 | User generated |
+| 01 | Broker generated |
+| 10 | Temporary |
+
+**[⬆ Back to Top](#top)**
+
+#### Object request
+To interact with object a peer need to sent an Object_REQUEST datagram to the broker and it MUST be sent on the reliable stream. This is the FLAG section that give the targeted action to do on the object. The full datagram must respect the following schema:
+
+     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |   FLAG   |      SIZE     |      OBJECT_ID      |         PAYLOAD          |
+
+Here is the full list of flags:
+| CODE | ACTION |
+| :--: | :----: |
+| 0x01 | Create |
+| 0x02 | Update |
+| 0x04 | Delete |
+| 0x08 | Subscribe |
+| 0x10 | Unsubscribe |
+
+**[⬆ Back to Top](#top)**
+
+#### Object creation
+To create a new object a client MUST send an OBJECT_REQUEST with an id of type USER_GENERATED or TEMPORARY else the broker MUST answer with an OBJECT_REQUEST_NACK. When a pear creates an object, he will subscribe to it automatically. The payload of the request MUST be a list of TOPIC_ID that will be the object.
+
+If the id sent is USER_GENERATED and is unknown the broker will enforce it as a definitive one (with the BROKER_GENERATED prefix) else it will answer with a NACK asking the pear to create a new one. If the id is a TEMPORARY one, the broker will replace it by a new one with the BROKER_GENERATED prefix.
+
+**[⬆ Back to Top](#top)**
+
+#### Object subscription
+To subscribe to an object, a peer MUST send an OBJECT_REQUEST to the broker with the flag set up accordingly. The OBJECT_REQUEST packet MUST have no payload. The object identifier MUST be a BROKER_GENERATED one and should exist. Else the request will be answered by an OBJECT_REQUEST_NACK.
+
+**[⬆ Back to Top](#top)**
+
+#### Object modification
+When a pear wants to update an object he MUST send an OBJECT_REQUEST with the flag set to UPDATE. The request MUST contain, in the section PAYLOAD, the new list of topic ids that will contain the object. When received the broker will ensure the object id is BROKER_GENERATED before computing differences between the current list and the new one. Every subscriber of this object will be unsubscribed from every removed topic and subscribed to new ones. Each subscriber and the peer which updates the object will receive a notification embedded in an OBJECT_REQUEST_ACK.
+
+**[⬆ Back to Top](#top)**
+
+### Object request acknowledgement
+
 
 ### Send data
 To send data on a topic a peer MUST embed a payload in a DATA datagram to the broker like the following one :
