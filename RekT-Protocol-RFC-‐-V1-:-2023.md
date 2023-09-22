@@ -55,13 +55,18 @@ Every datagram type are described in the following table:
     <td>Acknowledgement of a new connection.</td>
   </tr>
   <tr>
+    <td>CONNECT_NACK</td>
+    <td>0xF2</td>
+    <td>Acknowledgement of a new connection when the connection failed.</td>
+  </tr>
+  <tr>
     <td>SHUTDOWN</td>
     <td>0xFF</td>
     <td>Sent when a peer (client or server) end a connection.</td>
   </tr>
   <tr>
     <td>OPEN_STREAM</td>
-    <td>0xF2</td>
+    <td>0xFA</td>
     <td>An empty datagram sent to open a new stream.</td>
   </tr>
   <tr>
