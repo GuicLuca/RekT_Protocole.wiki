@@ -357,10 +357,10 @@ After all topic requests the broker MUST send an OBJECT_REQUEST_ACK (or NACK) me
 
                                                   | only if flag = create |
      0 ------------ 8 -------- 16 --------------- 80 ------------------- 144
-     |   DTG_TYPE   |   FLAG   |    OBJECT_ID     |     NEW_OBJECT_ID     |
+     |   DTG_TYPE   |   FLAG   |    OBJECT_ID     |    FINAL_OBJECT_ID    |
 
 
-The NEW_OBJECT_ID need to be filled only with the CREATE flag because OBJECT_ID is a user generated or temporary id and NEW_OBJECT_ID is the definitive broker generated one. For every other flag, the NEW_OBJECT_ID section need to be EMPTY.
+The FINAL_OBJECT_ID need to be filled only with the CREATE flag because OBJECT_ID is a user generated or temporary id and FINAL_OBJECT_ID is the definitive broker generated one. For every other flag, the FINAL_OBJECT_ID section need to be EMPTY.
 
 The FLAG section is bitfield of one byte long. The bitfield MUST respect the following logic :
 
