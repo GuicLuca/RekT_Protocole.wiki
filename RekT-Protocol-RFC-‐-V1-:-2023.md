@@ -364,10 +364,9 @@ The FINAL_OBJECT_ID need to be filled only with the CREATE flag because OBJECT_I
 
 The FLAG section is bitfield of one byte long. The bitfield MUST respect the following logic :
 
-     SXXAUDMC
+     XXXA UDMC
      Each bit should be set to 1 for `true` or 0 for `false`
      X : unused bit
-     S : Success bit
 
      For following bits, only one can be set to true at once
      A : Subscribe request
