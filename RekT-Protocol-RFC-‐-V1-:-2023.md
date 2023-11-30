@@ -153,25 +153,30 @@ Here is a litle description of the datagram code meaning :
 
 **[⬆ Back to Top](#top)**
 
-### Datagram flag
-When the datagram need to embed flags it MUST be right after the DTG_TYPE in a byte like this : 
-
-     0 ----------- 8 ------------ 16
-     |   DTG_TYPE  |      FLAG    |
-
-**[⬆ Back to Top](#top)**
-
 ### Payload size
-When the datagram embed a payload with a size that can't be precalculated the datagram MUST contain a SIZE section of two bytes long. This section MUST be right after the FLAG section or after the DTG_TYPE section if there is no FLAG. e.g. : 
+When the datagram embed a payload with a size that can't be precalculated the datagram MUST contain a SIZE section of two bytes long. This section MUST be right after the DTG_TYPE section. e.g. : 
 
-     0 ----------- 8 --------- 16 -------------------- 32
-     |   DTG_TYPE  |    FLAG    |         SIZE         |
+     0 ----------- 8 ---------------- 24 ----------- 32
+     |   DTG_TYPE  |       SIZE       |     FLAG    |
  Or
    
-     0 ----------- 8 ------------------- 24 
-     |   DTG_TYPE  |        SIZE         |
+     0 ----------- 8 ----------------- 24 
+     |   DTG_TYPE  |      SIZE         |
 
 **[⬆ Back to Top](#top)**
+
+### Datagram flag
+When the datagram need to embed flags it MUST be right after the SIZE or the DTG_TYPE if there is no SIZE in a byte. e.g. : 
+
+     0 ----------- 8 ---------------- 24 ----------- 32
+     |   DTG_TYPE  |       SIZE       |     FLAG    |
+ Or
+
+     0 ------------ 8 ------------- 16
+     |   DTG_TYPE   |      FLAG     |
+
+**[⬆ Back to Top](#top)**
+
 
 ## Datagrams and usage
 ### Server status
@@ -272,8 +277,8 @@ If the subscription was successful the datagram MUST be empty as described in th
 
 If the subscription was not successful the datagram MUST contain a payload like this :
 
-     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
-     |  DTG_TYPE  |   FLAG   |      SIZE     |       TOPIC_ID      |         PAYLOAD          |
+     0 ---------- 8 -------------- 24 -------- 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |      SIZE      |    FLAG   |       TOPIC_ID      |         PAYLOAD          |
 
 The payload SHOULD contain the description of the reason of the failure.
 
@@ -288,8 +293,8 @@ If the unsubscription was successful the datagram MUST be empty as described in 
 
 If the unsubscription was not successful the payload MUST be :
 
-     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
-     |  DTG_TYPE  |   FLAG   |      SIZE     |       TOPIC_ID      |         PAYLOAD          |
+     0 ---------- 8 -------------- 24 -------- 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |      SIZE       |    FLAG   |       TOPIC_ID      |         PAYLOAD          |
 
 **[⬆ Back to Top](#top)**
 
@@ -311,8 +316,8 @@ The mask represent the source of the object identifier and all possible mask are
 #### Object request
 To interact with object a peer need to sent an OBJECT_REQUEST datagram to the broker and it MUST be sent on the reliable stream. This is the FLAG section that give the targeted action to do on the object. The full datagram must respect the following schema:
 
-     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
-     |  DTG_TYPE  |   FLAG   |      SIZE     |      OBJECT_ID      |         PAYLOAD          |
+     0 ---------- 8 -------------- 24 -------- 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |      SIZE       |    FLAG   |      OBJECT_ID      |         PAYLOAD          |
 
 Here is the full list of flags:
 | CODE | ACTION |
@@ -377,8 +382,8 @@ The FLAG section is bitfield of one byte long. The bitfield MUST respect the fol
 
 For unsuccessful request, the broker will answer it with a OBJECT_REQUEST_NACK following this schema:
       
-     0 ---------- 8 -------- 16 ------------ 32 ------------------ 96 -------------------- 96+size
-     |  DTG_TYPE  |   FLAG   |      SIZE     |      OBJECT_ID      |         PAYLOAD          |
+     0 ---------- 8 -------------- 24 --------- 32 ------------------ 96 -------------------- 96+size
+     |  DTG_TYPE  |      SIZE       |    FLAG   |      OBJECT_ID      |         PAYLOAD          |
 
 The PAYLOAD section SHOULD contain a message about the reason of the error. 
 
