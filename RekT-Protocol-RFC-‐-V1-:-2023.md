@@ -222,11 +222,11 @@ In the SHUTDOWN datagram the flag represents the reason for the end of the conne
 
 Once a connection is established, it is tracked by a status on the server side :
 
-| Status | Description | Permissions | 
-| :-----: | :-----------------------------: | :-----------------------: |
-| Connecting | The client has established a QUICK connection but did not achieve the RekT Handshake | Can send CONNECT request or any SERVER_STATUS request |
-| Connected | The client has done all the connections' setup and has a good heartbeat rate. | Can send any REQUEST to the server |
-| Spurious | The client has done all the connections' setup, but he didn't send heartbeat as described in the section above. | Same as Connected |
+| Status | Code | Description | Permissions | 
+| :-----: | :---: | :-----------------------------: | :-----------------------: |
+| Connecting | 0x00 | The client has established a QUICK connection but did not achieve the RekT Handshake | Can send CONNECT request or any SERVER_STATUS request |
+| Connected | 0x01| The client has done all the connections' setup and has a good heartbeat rate. | Can send any REQUEST to the server |
+| Spurious | 0xF1 | The client has done all the connections' setup, but he didn't send heartbeat as described in the section above. | Same as Connected |
 
 **[⬆ Back to Top](#top)**
 
