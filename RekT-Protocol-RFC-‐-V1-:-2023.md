@@ -1,12 +1,12 @@
 <a name="top"></a>
 ## Introduction
 ### Presentation
-RekT is a pub/sub based protocole made to improve performance of large-scale multiplayer gamer and save ressource (Green-computing and Money). This wiki page describe how the protocol works in every situations and how to use it.
+RekT is a Pub/Sub-based protocol made to improve performance of large-scale multiplayer gamer and save resources (Green-computing and Money). This wiki page describes how the protocol works in every situation and how to use it.
 
 **[⬆ Back to Top](#top)**
 
 ### Terminology
-The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [BCP 14 [RFC2119] [RFC8174]](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals, as shown here.
+The keywords “MUST”, “MUST NOT”, “REQUIRED”, “SHALL”, “SHALL NOT”, “SHOULD”, “SHOULD NOT”, “RECOMMENDED”, “NOT RECOMMENDED”, “MAY”, and “OPTIONAL” in this document are to be interpreted as described in [BCP 14 [RFC2119] [RFC8174]](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals, as shown here.
 
 **[⬆ Back to Top](#top)**
 
@@ -16,16 +16,16 @@ The keywords "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SH
 * Object: Grouping of topics with a single ID across the whole network. Useful to sub/unsub to a group of topics in one request.
 * Broker: The central entity allowing everybody to communicate in a client/server mode. It's where clients subscribe and publish data and where all the object/topic/services management occurs. 
 * Client: Each peer connected to the broker.
-* Datagram: Normalised request encapsulated in one network tram to exchange data between two peer.
+* Datagram: Normalized request encapsulated in one network tram to exchange data between two peers.
 * Life-signal: Any datagram received from a remote peer showing the connection is still alive.
 
 **[⬆ Back to Top](#top)**
 
-## Protocole norms
+## Protocol norms
 ### Encoding
 Every datagram MUST be encoded in **little-endian**. _It’s a major architecture even for network equipment._
 ### Datagram type
-Every datagram sent MUST start with a byte like this to describe the datagram type: 
+Every datagram sent MUST start with one byte to describe the datagram type: 
 
      0 ---------- 8
      |  DTG TYPE  |
@@ -108,7 +108,7 @@ Every datagram type are described in the following table:
   <tr>
     <td>TOPIC_REQUEST</td>
     <td>0x45</td>
-    <td>A request concerning a topic (subscription, creation, ...).</td>
+    <td>A request concerning a topic (subscription, creation, …).</td>
   </tr>
   <tr>
     <td>TOPIC_REQUEST_ACK</td>
@@ -123,7 +123,7 @@ Every datagram type are described in the following table:
   <tr>
     <td>OBJECT_REQUEST</td>
     <td>0x48</td>
-    <td>A request concerning a object (subscription, creation, ...).</td>
+    <td>A request concerning an object (subscription, creation, …).</td>
   </tr>
   <tr>
     <td>OBJECT_REQUEST_ACK</td>
@@ -143,7 +143,7 @@ Every datagram type are described in the following table:
 </tbody>
 </table>
 
-Here is a litle description of the datagram code meaning : 
+Here is a little description of the datagram code meaning : 
 | Prefix | Source of the datagram |
 | :-----:|:----------------------:|
 | 0x0X 0x1X 0x2X | SERVER |
@@ -154,7 +154,7 @@ Here is a litle description of the datagram code meaning :
 **[⬆ Back to Top](#top)**
 
 ### Payload size
-When the datagram embed a payload with a size that can't be precalculated the datagram MUST contain a SIZE section of two bytes long. This section MUST be right after the DTG_TYPE section. e.g. : 
+When the datagram embed a payload with a size that can't be precalculated, the datagram MUST contain a SIZE section of two bytes long. This section MUST be right after the DTG_TYPE section. e.g.,  
 
      0 ----------- 8 ---------------- 24 ----------- 32
      |   DTG_TYPE  |       SIZE       |     FLAG    |
@@ -166,7 +166,7 @@ When the datagram embed a payload with a size that can't be precalculated the da
 **[⬆ Back to Top](#top)**
 
 ### Datagram flag
-When the datagram need to embed flags it MUST be right after the SIZE or the DTG_TYPE if there is no SIZE in a byte. e.g. : 
+When the datagram needs to embed flags, it MUST be right after the SIZE or the DTG_TYPE if there is no SIZE in a byte. e.g., 
 
      0 ----------- 8 ---------------- 24 ----------- 32
      |   DTG_TYPE  |       SIZE       |     FLAG    |
@@ -185,7 +185,7 @@ The SERVER_STATUS request is used to know the current state of the broker. This 
      0 ---------- 8 ------------------------ 72
      |  DTG_TYPE  |  number_connected_player  |
 
-If the broker doesn't answer the original request after 300ms consider the broker unreachable/down.
+If the broker doesn't answer the original request after 300ms, consider the broker unreachable/down.
 
 **[⬆ Back to Top](#top)**
 
@@ -204,21 +204,29 @@ Once started, the connection MUST be kept alive by sending life-signals to each 
 
 ![Start-connection-workflow](https://github.com/GuicLuca/RekT_Protocole/assets/96958452/c8be5e11-5405-4954-a818-90489aac4b7c)
 
-To maintain a connection over the network the CONNECT_ACK MUST contains a HEARTBEAT_PERIOD. The client MUST send a life-signal at least each HEARTBEAT_PERIOD. The broker MUST answer every HEARTBEAT request by another HEARTBEAT packet to the client. If a remote peer (Client or Server) does not sent life-signal after 2 HEARTBEAT_PERIOD, the peer MUST sends a HEARTBEAT_REQUEST to the remote peer which MUST respond within 2 HEARTBEAT_PERIOD before it is disconnected.
+To maintain a connection over the network, the CONNECT_ACK MUST contain a HEARTBEAT_PERIOD. The client MUST send a life-signal at least each HEARTBEAT_PERIOD. The broker MUST answer every HEARTBEAT request by another HEARTBEAT packet to the client. If a remote peer (Client or Server) does not send a life-signal after 2 HEARTBEAT_PERIOD, the peer MUST send a HEARTBEAT_REQUEST to the remote peer, which MUST respond within 2 HEARTBEAT_PERIOD before it is disconnected.
 
 ![Heartbeat-workflow](https://github.com/GuicLuca/RekT_Protocole/assets/96958452/e76814a9-6947-4aaa-9401-7fa865c86da4)
 
-The connection SHOULD be ended by a graceful shutdown. To do so the side deciding to shutdown its side MUST send a SHUTDOWN packet before shutting down its side of the connection. The shutdown request MUST be corresponding to the following schema:
+The connection SHOULD be ended by a graceful shutdown. To do so, the side deciding to shut down its side MUST send a SHUTDOWN packet before shutting down its side of the connection. The shutdown request MUST be corresponding to the following schema:
 
      0 ------------ 8 ------------ 16
      |   DTG_TYPE   |     FLAG     |
 
-In the SHUTDOWN datagram the flag represent the reason of the end of the connection. All possible reason are listed in the following table: 
+In the SHUTDOWN datagram the flag represents the reason for the end of the connection. All possible reasons are listed in the following table: 
 
 | Reason | FLAG | DESCRIPTION |
 | :----: | :--: | :---------: |
 | Application shutdown | 0x00 | The distant application is closing |
-| Time out | 0x01 | The distant application didn't answered the HEARTBEAT_REQUEST |
+| Time out | 0x01 | The distant application didn't answer the HEARTBEAT_REQUEST |
+
+Once a connection is established, it is tracked by a status on the server side :
+
+| Status | Description | Permissions | 
+| :-----: | :-----------------------------: | :-----------------------: |
+| Connecting | The client has established a QUICK connection but did not achieve the RekT Handshake | Can send CONNECT request or any SERVER_STATUS request |
+| Connected | The client has done all the connections' setup and has a good heartbeat rate. | Can send any REQUEST to the server |
+| Spurious | The client has done all the connections' setup, but he didn't send heartbeat as described in the section above. | Same as Connected |
 
 **[⬆ Back to Top](#top)**
 
@@ -247,12 +255,12 @@ For TOPIC_REQUEST datagram, flag represent the requested topic action and are li
 
 <a name="tr-acknowledgement"></a>
 #### Topic request acknowledgement
-After all topic requests the broker MUST send a TOPIC_REQUEST_ACK message on the reliable stream. This message MUST respect the following payload :
+After all topic requests, the broker MUST send a TOPIC_REQUEST_ACK message on the reliable stream. This message MUST respect the following payload :
 
      0 ------------ 8 -------- 16 -------------------- 80
      |   DG_TYPE    |   FLAG   |        TOPIC_ID       |
 
-The FLAG section represent the state of the requested action. All possible states are listed in the following table:
+The FLAG section represents the state of the requested action. All possible states are listed in the following table:
 | Topic action state | CODE |
 | :---: | :---: |
 | Subscription successful | 0x00 |
@@ -260,22 +268,22 @@ The FLAG section represent the state of the requested action. All possible state
 | Unsubscription successful | 0xF0 |
 | Unsubscription failed | 0xFF |
 
-The TOPIC_ID section should be the same id of the TOPIC_REQUEST topic id.
+The TOPIC_ID section should be the same ID as the TOPIC_REQUEST topic ID.
 
 **[⬆ Back to Top](#top)**
 
 #### Topic subscription
-To subscribe to a topic, a peer MUST send a TOPIC_REQUEST, described earlier with the “Topic Subscription” flag set up accordingly. The TOPIC_REQUEST packet MUST contain the ID of the targeted topic. 
+To subscribe to a topic, a peer MUST send a TOPIC_REQUEST, described earlier, with the “Topic Subscription” flag set up accordingly. The TOPIC_REQUEST packet MUST contain the ID of the targeted topic. 
 
-The topic identifier CAN be not created yet on the server side. In this case the peer MUST be subscribed to this inexistent topic and when the topic will be created the peer MUST be considered already subscribed.
+The topic identifier CAN be not created yet on the server side. In this case, the peer MUST be subscribed to this non-existent topic and when the topic will be created, the peer MUST be considered already subscribed.
 
-If more than 18,446,744,073,709,551,615 (MAX of uint_64) clients are subscribed, the topic will be considered at full capacity and MUST not accept more subscriptions.
+If more than `18,446,744,073,709,551,615` (MAX of uint_64) clients are subscribed, the topic will be considered at full capacity and MUST not accept more subscriptions.
 
-The broker MUST send an TOPIC_REQUEST_ACK message with the correct flags setup (subscription request and success or failure of the subscription).
+The broker MUST send an TOPIC_REQUEST_ACK message with correct flags setup (subscription request and success or failure of the subscription).
 
-If the subscription was successful the datagram MUST be empty as described in the [Topic request acknowledgement](#tr-acknowledgement) section.
+If the subscription was successful, the datagram MUST be empty as described in the [Topic request acknowledgement](#tr-acknowledgement) section.
 
-If the subscription was not successful the datagram MUST contain a payload like this :
+If the subscription was not successful, the datagram MUST contain a payload like this :
 
      0 ---------- 8 -------------- 24 -------- 32 ------------------ 96 -------------------- 96+size
      |  DTG_TYPE  |      SIZE      |    FLAG   |       TOPIC_ID      |         PAYLOAD          |
@@ -285,13 +293,13 @@ The payload SHOULD contain the description of the reason of the failure.
 **[⬆ Back to Top](#top)**
 
 #### Topic unsubscription
-To unsubscribe from a topic, a peer MUST send a TOPIC_REQUEST message described earlier with the “Topic Unsubscription” flag set up accordingly. The topic identifier CAN be not created yet but in any case the peer MUST already be subscribed to the specific topic. The broker MUST send an TOPIC_REQUEST_ACK message with the correct flags setup (unsubscription request and success or failure of the subscription).
+To unsubscribe from a topic, a peer MUST send a TOPIC_REQUEST message described earlier with the “Topic Unsubscription” flag set up accordingly. The topic identifier CAN be not created yet, but in any case the peer MUST already be subscribed to the specific topic. The broker MUST send an TOPIC_REQUEST_ACK message with correct flags setup (unsubscription request and success or failure of the subscription).
 
 If the last client subscribed to the topic unsubscribes, the Broker MUST delete the topic.
 
-If the unsubscription was successful the datagram MUST be empty as described in the [Topic request acknowledgement](#tr-acknowledgement) section.
+If the unsubscription was successful, the datagram MUST be empty as described in the [Topic request acknowledgement](#tr-acknowledgement) section.
 
-If the unsubscription was not successful the payload MUST be :
+If the unsubscription was not successful, the payload MUST be :
 
      0 ---------- 8 -------------- 24 -------- 32 ------------------ 96 -------------------- 96+size
      |  DTG_TYPE  |      SIZE       |    FLAG   |       TOPIC_ID      |         PAYLOAD          |
@@ -299,12 +307,12 @@ If the unsubscription was not successful the payload MUST be :
 **[⬆ Back to Top](#top)**
 
 ### Object 
-Object are groups of topics represented by a unique ID across the network. They are used for convenience and to reduce the amount of topic request on the broker. Object identifier is a uint_64 with a mask like this:
+Objects are groups of topics represented by a unique ID across the network. They are used for convenience and to reduce the amount of topic request on the broker. The Object identifier is an uint_64 with a mask like this:
 
      0 ---- 2 --------------------------------------- 64
      | MASK |                 ID                       |
 
-The mask represent the source of the object identifier and all possible mask are listed in the following table.
+The mask represents the source of the object identifier, and all possible masks are listed in the following table.
 | MASK | SOURCE |
 | :--: | :---: |
 | 00 | User generated |
@@ -314,7 +322,7 @@ The mask represent the source of the object identifier and all possible mask are
 **[⬆ Back to Top](#top)**
 
 #### Object request
-To interact with object a peer need to sent an OBJECT_REQUEST datagram to the broker and it MUST be sent on the reliable stream. This is the FLAG section that give the targeted action to do on the object. The full datagram must respect the following schema:
+To interact with an object, a peer needs to send an OBJECT_REQUEST datagram to the broker, and it MUST be sent on the reliable stream. This is the FLAG section that gives the targeted action to do on the object. The full datagram must respect the following schema:
 
      0 ---------- 8 -------------- 24 -------- 32 ------------------ 96 -------------------- 96+size
      |  DTG_TYPE  |      SIZE       |    FLAG   |      OBJECT_ID      |         PAYLOAD          |
@@ -331,41 +339,41 @@ Here is the full list of flags:
 **[⬆ Back to Top](#top)**
 
 #### Object creation
-To create a new object a client MUST send an OBJECT_REQUEST with an id of type USER_GENERATED or TEMPORARY else the broker MUST answer with an OBJECT_REQUEST_NACK. When a pear creates an object, he will subscribe to it automatically. The payload of the request MUST be a list of TOPIC_ID that will be the object.
+To create a new object a client MUST send an OBJECT_REQUEST with an ID of type USER_GENERATED or TEMPORARY else the broker MUST answer with an OBJECT_REQUEST_NACK. When a pear creates an object, he will subscribe to it automatically. The payload of the request MUST be a list of TOPIC_ID that will be the object.
 
-If the id sent is USER_GENERATED and is unknown the broker will enforce it as a definitive one (with the BROKER_GENERATED prefix) else it will answer with a NACK asking the pear to create a new one. If the id is a TEMPORARY one, the broker will replace it by a new one with the BROKER_GENERATED prefix.
+If the ID sent is USER_GENERATED and is unknown, the broker will enforce it as a definitive one (with the BROKER_GENERATED prefix) else it will answer with a NACK asking the pear to create a new one. If the ID is TEMPORARY, the broker will replace it by a new one with the BROKER_GENERATED prefix.
 
 **[⬆ Back to Top](#top)**
 
 #### Object subscription
-To subscribe to an object, a peer MUST send an OBJECT_REQUEST to the broker with the flag set up accordingly. The OBJECT_REQUEST packet MUST have no payload. The object identifier MUST be a BROKER_GENERATED one and should exist. Else the request will be answered by an OBJECT_REQUEST_NACK.
+To subscribe to an object, a peer MUST send an OBJECT_REQUEST to the broker with the flag set up accordingly. The OBJECT_REQUEST packet MUST have no payload. The object identifier MUST be a BROKER_GENERATED one and should exist. Else, the request will be answered by an OBJECT_REQUEST_NACK.
 
 **[⬆ Back to Top](#top)**
 
 #### Object modification
-When a pear wants to update an object he MUST send an OBJECT_REQUEST with the flag set to UPDATE. The request MUST contain, in the section PAYLOAD, the new list of topic ids that will contain the object. When received the broker will ensure the object id is BROKER_GENERATED before computing differences between the current list and the new one. Every subscriber of this object will be unsubscribed from every removed topic and subscribed to new ones. Each subscriber and the peer which updates the object will receive a notification embedded in an OBJECT_REQUEST_ACK.
+When a pear wants to update an object, he MUST send an OBJECT_REQUEST with the flag set to UPDATE. The request MUST contain, in the section PAYLOAD, the new list of topic IDs that will contain the object. When received, the broker will ensure the object ID is BROKER_GENERATED before computing differences between the current list and the new one. Every subscriber of this object will be unsubscribed from every removed topic and subscribed to new ones. Each subscriber and the peer which updates the object will receive a notification embedded in an OBJECT_REQUEST_ACK.
 
 **[⬆ Back to Top](#top)**
 
 #### Object unsubscription
-To unsubscribe from an object, a client MUST send an OBJECT_REQUEST datagram described earlier with the “Object request” section flag set up accordingly. The OBJECT_REQUEST packet MUST have no payload. The object identifier MUST be a BROKER_GENERATED one. The broker MUST send an OBJECT_REQUEST_ACK message with the correct flags setup (unsubscription request and success or failure of the unsubscription). If the last client subscribed to the topic unsubscribes, the Broken MUST delete the topic.
+To unsubscribe from an object, a client MUST send an OBJECT_REQUEST datagram described earlier with the “Object request” section flag set up accordingly. The OBJECT_REQUEST packet MUST have no payload. The object identifier MUST be a BROKER_GENERATED one. The broker MUST send an OBJECT_REQUEST_ACK message with correct flags setup (unsubscription request and success or failure of the unsubscription). If the last client subscribed to the topic unsubscribes, the Broken MUST delete the topic.
 
 **[⬆ Back to Top](#top)**
 
 #### Object deletion
-When a client wants to delete an object he MUST send an OBJECT_REQUEST with the flag set to DELETE. The request payload MUST be empty. When received the broker will ensure the object id is BROKER_GENERATED. Every subscriber of this object will be unsubscribed from every topics. Each subscriber and the pear which delete the object will receive a notification embedded in an OBJECT_REQUEST_ACK. Only the pear which is at the origin of the delete will get flag set to DELETE, all other affected clients will receive the flag UNSUBSCRIBE.
+When a client wants to delete an object, he MUST send an OBJECT_REQUEST with the flag set to DELETE. The request payload MUST be empty. When received, the broker will ensure the object ID is BROKER_GENERATED. Every subscriber of this object will be unsubscribed from every topic. Each subscriber and the pear which has deleted the object will receive a notification embedded in an OBJECT_REQUEST_ACK. Only the pear which is at the origin of the deletion will get the flag set to DELETE, all other affected clients will receive the flag UNSUBSCRIBE.
 
 **[⬆ Back to Top](#top)**
 
 #### Object request acknowledgement
-After all topic requests the broker MUST send an OBJECT_REQUEST_ACK (or NACK) message on the reliable stream. This message MUST respect the following schema:
+After all topic requests, the broker MUST send an OBJECT_REQUEST_ACK (or NACK) message on the reliable stream. This message MUST respect the following schema:
 
                                                   | only if flag = create |
      0 ------------ 8 -------- 16 --------------- 80 ------------------- 144
      |   DTG_TYPE   |   FLAG   |    OBJECT_ID     |    FINAL_OBJECT_ID    |
 
 
-The FINAL_OBJECT_ID need to be filled only with the CREATE flag because OBJECT_ID is a user generated or temporary id and FINAL_OBJECT_ID is the definitive broker generated one. For every other flag, the FINAL_OBJECT_ID section need to be EMPTY.
+The FINAL_OBJECT_ID needs to be filled only with the CREATE flag because OBJECT_ID is a user-generated or temporary ID and FINAL_OBJECT_ID is the definitive broker generated one. For every other flag, the FINAL_OBJECT_ID section needs to be EMPTY.
 
 The FLAG section is bitfield of one byte long. The bitfield MUST respect the following logic :
 
@@ -373,7 +381,7 @@ The FLAG section is bitfield of one byte long. The bitfield MUST respect the fol
      Each bit should be set to 1 for `true` or 0 for `false`
      X : unused bit
 
-     For following bits, only one can be set to true at once
+     For the following bits, only one can be set to true at once
      A : Subscribe request
      U : Unsubscribe request
      D : Delete request
@@ -390,12 +398,12 @@ The PAYLOAD section SHOULD contain a message about the reason of the error.
 **[⬆ Back to Top](#top)**
 
 ### Send data
-To send data on a topic a peer MUST embed a payload in a DATA datagram to the broker like the following one :
+To send data on a topic, a peer MUST embed a payload in a DATA datagram to the broker like the following one :
 
      0 --------- 8 -------- 24 -------------- 56 ---------------------- 120 --------------------------120+size
      |  DTG_TYPE |    Size   | Sequence_number |         TOPIC_ID        |           Payload            |
 
-The sequence_number is here to prevent the broker to share outdated data. If a datagram with a sequence number lower than the previous on is sent then the datagram will be dropped.
-The whole datagram MUST never be longer than 1500bytes then ensure the payload length don't break the rule before sending it. If your datagram is longer than 1500bytes, it will be split by the network and the broker will no longer be able to handle it properly.
+The sequence_number is here to prevent the broker from sharing outdated data. If a datagram with a sequence number lower than the previous one is received, then the datagram will be dropped.
+The whole datagram MUST never be longer than 1500 bytes, then ensure the payload length doesn't break the rule before sending it. If your datagram is longer than 1500 bytes, it will be split by the network and the broker will no longer be able to handle it properly.
 
 **[⬆ Back to Top](#top)**
