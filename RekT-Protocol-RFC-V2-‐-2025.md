@@ -240,6 +240,7 @@ Once a connection is established, it is tracked by a status on the server side :
 | Connecting | 0x00 | The client has established a QUICK connection but did not achieve the RekT Handshake | Can send CONNECT request, SERVER_STATUS request and PING/PONG request |
 | Connected | 0x01| The client has done all the connections' setup and has a good heartbeat rate. | Can send any REQUEST to the server |
 | Spurious | 0xF1 | The client has done all the connections' setup, but he didn't send heartbeat as described in the section above. | Same as Connected |
+| Disconnecting | 0xFF | The client is currently being disconnected from the server | Can send nothing. |
 
 **[⬆ Back to Top](#top)**
 
