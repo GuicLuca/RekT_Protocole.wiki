@@ -397,7 +397,7 @@ The FINAL_OBJECT_ID needs to be filled only with the CREATE flag because OBJECT_
 
 The FLAG section is bitfield of one byte long. The bitfield MUST respect the following logic :
 
-     XXXA UDMC
+     XXXU ADMC
      Each bit should be set to 1 for `true` or 0 for `false`
      X : unused bit
 
