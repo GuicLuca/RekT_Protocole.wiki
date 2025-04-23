@@ -309,14 +309,15 @@ If the unsubscription was not successful, the payload MUST be :
 ### Object 
 Objects are groups of topics represented by a unique ID across the network. They are used for convenience and to reduce the amount of topic request on the broker. The Object identifier is an uint_64 with a mask like this:
 
-     0 ---- 1 --------------------------------------- 64
+     0 ---- 2 --------------------------------------- 64
      | MASK |                 ID                       |
 
 The mask represents the source of the object identifier, and all possible masks are listed in the following table.
 | MASK | SOURCE |
 | :--: | :---: |
-| 0 | User generated |
-| 1 | Broker generated |
+| 00 | User generated |
+| 01 | Broker generated |
+| 10 | Temporary |
 
 **[⬆ Back to Top](#top)**
 
@@ -376,7 +377,7 @@ The FINAL_OBJECT_ID needs to be filled only with the CREATE flag because OBJECT_
 
 The FLAG section is bitfield of one byte long. The bitfield MUST respect the following logic :
 
-     XXXU ADMC
+     XXXA UDMC
      Each bit should be set to 1 for `true` or 0 for `false`
      X : unused bit
 
