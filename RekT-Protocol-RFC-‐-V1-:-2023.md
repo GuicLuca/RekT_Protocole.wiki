@@ -309,15 +309,14 @@ If the unsubscription was not successful, the payload MUST be :
 ### Object 
 Objects are groups of topics represented by a unique ID across the network. They are used for convenience and to reduce the amount of topic request on the broker. The Object identifier is an uint_64 with a mask like this:
 
-     0 ---- 2 --------------------------------------- 64
+     0 ---- 1 --------------------------------------- 64
      | MASK |                 ID                       |
 
 The mask represents the source of the object identifier, and all possible masks are listed in the following table.
 | MASK | SOURCE |
 | :--: | :---: |
-| 00 | User generated |
-| 01 | Broker generated |
-| 10 | Temporary |
+| 0 | User generated |
+| 1 | Broker generated |
 
 **[⬆ Back to Top](#top)**
 
@@ -377,7 +376,7 @@ The FINAL_OBJECT_ID needs to be filled only with the CREATE flag because OBJECT_
 
 The FLAG section is bitfield of one byte long. The bitfield MUST respect the following logic :
 
-     XXXA UDMC
+     XXXU ADMC
      Each bit should be set to 1 for `true` or 0 for `false`
      X : unused bit
 
@@ -398,7 +397,7 @@ The PAYLOAD section SHOULD contain a message about the reason of the error.
 **[⬆ Back to Top](#top)**
 
 ### Send data
-To send data on a topic, a peer MUST embed a payload in a DATA datagram to the broker like the following one :
+To send data on a topic, a peer MUST embed a payload in a DATA datagram to the broker, like the following one :
 
      0 --------- 8 -------- 24 -------------- 56 ---------------------- 120 --------------------------120+size
      |  DTG_TYPE |    Size   | Sequence_number |         TOPIC_ID        |           Payload            |
